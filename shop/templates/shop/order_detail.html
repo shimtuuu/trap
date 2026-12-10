@@ -1,0 +1,40 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Заказ №{{ order.number }} — Тропа{% endblock %}
+
+{% block content %}
+<a href="{% url 'orders_list' %}" class="back-link">← Назад к списку заказов</a>
+<h1 class="page-title">Заказ №{{ order.number }}</h1>
+
+<p><strong>Дата заказа:</strong> {{ order.date|date:"d.m.Y" }}</p>
+<p><strong>Клиент:</strong> {{ order.client.full_name }}</p>
+
+<table class="data">
+    <thead>
+    <tr>
+        <th>Модель</th>
+        <th>Производитель</th>
+        <th>Исполнение</th>
+        <th>Количество</th>
+        <th>Цена за ед., ₽</th>
+        <th>Сумма, ₽</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for item in order.items.all %}
+        <tr>
+            <td>{{ item.variant.product.name }}</td>
+            <td>{{ item.variant.product.producer }}</td>
+            <td>{{ item.variant.variant }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.amount }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<p style="font-size:18px; margin-top:16px;">
+    Итоговая сумма по заказу: <strong style="color:#24684D;">{{ order.total }} ₽</strong>
+</p>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Редактирование заказа №{{ order.number }} — Тропа{% endblock %}
+
+{% block content %}
+<a href="{% url 'orders_list' %}" class="back-link">← Назад к списку заказов</a>
+<h1 class="page-title">Редактирование заказа №{{ order.number }}</h1>
+
+<p><strong>Клиент:</strong> {{ order.client.full_name }}</p>
+
+<div class="order-form" style="max-width:420px;">
+    <form method="post" action="{% url 'order_edit_date' order.id %}">
+        {% csrf_token %}
+        <label for="date">Дата заказа</label>
+        <input type="date" id="date" name="date" value="{{ order.date|date:'Y-m-d' }}" required>
+        <br>
+        <button type="submit" class="btn">Сохранить дату</button>
+    </form>
+</div>
+
+<h2 style="margin-top:24px;">Товарные позиции</h2>
+<table class="data">
+    <thead>
+    <tr>
+        <th>Модель</th>
+        <th>Исполнение</th>
+        <th>Количество</th>
+        <th>Цена за ед., ₽</th>
+        <th>Сумма, ₽</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for item in order.items.all %}
+        <tr>
+            <td>{{ item.variant.product.name }}</td>
+            <td>{{ item.variant.variant }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.amount }}</td>
+            <td>
+                <form method="post" action="{% url 'order_remove_item' order.id item.id %}" style="display:inline;"
+                      onsubmit="return confirm('Удалить позицию «{{ item.variant.product.name }} ({{ item.variant.variant }})»? Остаток будет возвращён на склад.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Удалить позицию</button>
+                </form>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">В заказе нет позиций.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

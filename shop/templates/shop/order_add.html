@@ -1,0 +1,24 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Добавление заказа — Тропа{% endblock %}
+
+{% block content %}
+<a href="{% url 'orders_list' %}" class="back-link">← Назад к списку заказов</a>
+<h1 class="page-title">Добавление заказа</h1>
+
+<p>Сначала выберите клиента, затем добавьте товары из каталога.</p>
+
+<div class="order-form" style="max-width:420px;">
+    <form method="post" action="{% url 'cart_set_client' %}">
+        {% csrf_token %}
+        <label for="client_id">Клиент</label>
+        <select id="client_id" name="client_id" required>
+            {% for c in clients %}
+                <option value="{{ c.id }}">{{ c.full_name }} ({{ c.login }})</option>
+            {% endfor %}
+        </select>
+        <br>
+        <button type="submit" class="btn">Перейти к выбору товаров</button>
+    </form>
+</div>
+{% endblock %}

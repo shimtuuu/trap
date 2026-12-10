@@ -1,0 +1,58 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} — Тропа{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}" class="back-link">← Назад в каталог</a>
+
+<div class="detail">
+    <div>
+        <img src="{{ product.image_url }}" alt="{{ product.name }}">
+    </div>
+    <div>
+        <div class="field">
+            <div class="field-label">Производитель</div>
+            <div class="field-value">{{ product.producer }}</div>
+        </div>
+        <h1 class="page-title" style="margin-bottom: 8px;">{{ product.name }}</h1>
+        <div class="field">
+            <div class="field-label">Категория</div>
+            <div class="field-value">{{ product.category }} — {{ product.subcategory }}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Цена (со скидкой)</div>
+            <div class="field-value" style="font-size:22px; font-weight:bold; color:#24684D;">{{ price }} ₽</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Материал</div>
+            <div class="field-value">{{ product.material }}</div>
+        </div>
+        <div class="field">
+            <div class="field-label">Описание</div>
+            <div class="field-value">{{ product.description }}</div>
+        </div>
+
+        {% if variants %}
+            <div class="order-form">
+                <form method="post" action="{% url 'cart_add' %}">
+                    {% csrf_token %}
+                    <label for="variant">Исполнение (доступный остаток)</label>
+                    <select id="variant" name="variant_id" required>
+                        {% for v in variants %}
+                            <option value="{{ v.id }}">
+                                {{ v.variant }} — доступно {{ v.stock_quantity }} шт.
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <label for="quantity">Количество</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" required>
+                    <br>
+                    <button type="submit" class="btn">Добавить в заказ</button>
+                </form>
+            </div>
+        {% else %}
+            <p class="empty">Для этой модели нет доступных исполнений.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Оформление заказа — Тропа{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}" class="back-link">← Назад в каталог</a>
+<h1 class="page-title">Оформление заказа</h1>
+
+{% if need_client %}
+    <div class="order-form">
+        <p>Выберите клиента, для которого оформляется заказ:</p>
+        <form method="post" action="{% url 'cart_set_client' %}">
+            {% csrf_token %}
+            <select name="client_id" required>
+                {% for c in clients %}
+                    <option value="{{ c.id }}">{{ c.full_name }} ({{ c.login }})</option>
+                {% endfor %}
+            </select>
+            <br>
+            <button type="submit" class="btn">Выбрать клиента</button>
+        </form>
+    </div>
+{% else %}
+    {% if client %}
+        <p>Клиент: <strong>{{ client.full_name }}</strong></p>
+    {% endif %}
+
+    {% if lines %}
+        <table class="data">
+            <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Исполнение</th>
+                <th>Цена за ед., ₽</th>
+                <th>Количество</th>
+                <th>Сумма, ₽</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for line in lines %}
+                <tr>
+                    <td>{{ line.variant.product.name }}</td>
+                    <td>{{ line.variant.variant }}</td>
+                    <td>{{ line.price }}</td>
+                    <td>
+                        <form method="post" action="{% url 'cart_update' line.index %}" style="display:flex; gap:6px;">
+                            {% csrf_token %}
+                            <input type="number" name="quantity" value="{{ line.quantity }}" min="1"
+                                   style="width:70px; padding:5px; border:1px solid #e5e7eb; border-radius:6px;">
+                            <button type="submit" class="btn btn-secondary btn-sm">Изменить</button>
+                        </form>
+                    </td>
+                    <td>{{ line.amount }}</td>
+                    <td>
+                        <form method="post" action="{% url 'cart_remove' line.index %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <p style="font-size:18px; margin:16px 0;">
+            Итого: <strong style="color:#24684D;">{{ total }} ₽</strong>
+        </p>
+
+        <form method="post" action="{% url 'cart_confirm' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn">Подтвердить заказ</button>
+        </form>
+        <form method="post" action="{% url 'cart_cancel' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Отказаться от заказа</button>
+        </form>
+    {% else %}
+        <p class="empty">Заказ пуст. Добавьте товары из каталога.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

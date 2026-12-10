@@ -1,0 +1,19 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Вход — Тропа{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Вход в систему</h1>
+<p>Введите логин из списка пользователей системы. Пароль не требуется.</p>
+
+<form method="post" action="{% url 'login' %}" style="max-width: 360px;">
+    {% csrf_token %}
+    <div class="field">
+        <label class="field-label" for="login">Логин</label>
+        <input type="text" id="login" name="login" required
+               placeholder="например, m.belov"
+               style="width:100%; padding:9px 10px; font-size:15px; border:1px solid #e5e7eb; border-radius:6px;">
+    </div>
+    <button type="submit" class="btn">Войти</button>
+</form>
+{% endblock %}

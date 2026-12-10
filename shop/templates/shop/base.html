@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Тропа — туристическое снаряжение{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="/media/app.ico">
+    <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+</head>
+<body>
+<header class="header">
+    <div class="header-inner">
+        <a href="{% url 'catalog' %}">
+            <img src="/media/logo.png" alt="Тропа" class="logo">
+        </a>
+        <a href="{% url 'catalog' %}" class="brand">Тропа</a>
+        <nav class="nav">
+            <a href="{% url 'catalog' %}">Каталог</a>
+            {% if current_user %}
+                {% if current_user.is_manager or current_user.is_admin %}
+                    <a href="{% url 'orders_list' %}">Заказы</a>
+                {% endif %}
+                <a href="{% url 'cart' %}">Корзина</a>
+                <div class="user-box">
+                    <div class="user-name">{{ current_user.full_name }}</div>
+                    <div class="user-role">{{ current_user.get_role_display }}</div>
+                </div>
+                <a href="{% url 'logout' %}">Выход</a>
+            {% else %}
+                <a href="{% url 'login' %}">Вход</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+{% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

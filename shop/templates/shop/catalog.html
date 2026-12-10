@@ -1,0 +1,55 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Каталог — Тропа{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Каталог туристического снаряжения</h1>
+
+{% if current_user %}
+<div class="toolbar" id="toolbar">
+    <label>Поиск
+        <input type="search" id="search-input" placeholder="По наименованию и описанию…" autocomplete="off">
+    </label>
+    <label>Категория
+        <select id="category-select">
+            <option value="">Все категории</option>
+            {% for c in categories %}
+                <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Сортировка по цене
+        <select id="sort-select">
+            <option value="">По умолчанию</option>
+            <option value="price_asc">По возрастанию</option>
+            <option value="price_desc">По убыванию</option>
+        </select>
+    </label>
+</div>
+{% endif %}
+
+<div class="catalog-grid" id="catalog-grid">
+    {% for p in products %}
+        <div class="product-card{% if p.highlight %} low-stock{% endif %}">
+            <a href="{% url 'product_detail' p.id %}">
+                <img src="{{ p.image_url }}" alt="{{ p.name }}">
+            </a>
+            <div class="card-body">
+                <div class="producer">{{ p.producer }}</div>
+                <a href="{% url 'product_detail' p.id %}" class="card-name">{{ p.name }}</a>
+                <div class="meta">Категория: <span class="value">{{ p.category }}</span></div>
+                <div class="meta">Количество: <span class="value">{{ p.stock_label }}</span></div>
+                <div class="meta">Материал: <span class="value">{{ p.material }}</span></div>
+                <div class="price">{{ p.price }} ₽</div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty">Ничего не найдено.</div>
+    {% endfor %}
+</div>
+
+{% if current_user %}
+<script src="{% static 'shop/js/catalog.js' %}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# База данных (создаётся и заполняется автоматически командой import_data)
+db.sqlite3
+
+# Служебные файлы ОС
+.DS_Store
